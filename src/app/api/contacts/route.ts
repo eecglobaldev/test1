@@ -48,12 +48,16 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const query = searchParams.get("q")?.trim() ?? "";
 
-  // Candidate: Filter MOCK_CONTACTS by name or email (case-insensitive).
-  // Return the filtered list limited to RESULTS_LIMIT (top 5 or 10).
-  // Use the delay() helper to simulate latency so the frontend must handle loading.
+  if (!query) {
+    return NextResponse.json([]);
+  }
 
-  await delay(500);
-
-  // TODO: Filter and return results (candidate implements this)
-  return NextResponse.json([]);
+  const filtered = MOCK_CONTACTS
+    .filter(
+      (contact) =>
+        contact.name.toLowerCase().includes(query) ||
+        contact.email.toLowerCase().includes(query)
+    )
+    .slice(0, 5);
+  return NextResponse.json(filtered);
 }
